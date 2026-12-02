@@ -1,0 +1,49 @@
+[importlinter]
+root_package = app
+include_external_packages = True
+
+# Contrato sempre ativo: o kernel compartilhado nunca depende dos módulos.
+[importlinter:contract:shared-isolado]
+name = shared não importa modules
+type = forbidden
+source_modules =
+    app.shared
+forbidden_modules =
+    app.modules
+
+# ----------------------------------------------------------------------------
+# Para CADA módulo novo, o product-engineer copia e adapta os contratos abaixo
+# (e descomenta). Substitua <m> pelo nome do módulo.
+# ----------------------------------------------------------------------------
+
+# [importlinter:contract:camadas-<m>]
+# name = <m>: api/infrastructure -> application -> domain
+# type = layers
+# layers =
+#     app.modules.<m>.api | app.modules.<m>.infrastructure
+#     app.modules.<m>.application
+#     app.modules.<m>.domain
+
+# [importlinter:contract:dominio-puro-<m>]
+# name = <m>: domínio sem frameworks nem I/O
+# type = forbidden
+# source_modules =
+#     app.modules.<m>.domain
+# forbidden_modules =
+#     sqlalchemy
+#     fastapi
+#     requests
+#     httpx
+
+# Entre módulos: só pela API pública (__init__.py). Exemplo: o módulo <a> não pode
+# importar as entranhas do módulo <b>.
+# [importlinter:contract:a-nao-acessa-entranhas-de-b]
+# name = <a> usa só a API pública de <b>
+# type = forbidden
+# source_modules =
+#     app.modules.<a>
+# forbidden_modules =
+#     app.modules.<b>.domain
+#     app.modules.<b>.application
+#     app.modules.<b>.infrastructure
+#     app.modules.<b>.api
